@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HANTA SPIN ☣</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --lime-green: #a8ff04;
+            --dark-bg: #0a0a0a;
+            --dark-gray: #1a1a1a;
+            --bio-green: #002b00;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            /* Textura sutil de microscopio / virus */
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(57, 255, 20, 0.05) 0%, rgba(10, 10, 10, 1) 90%),
+                repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 15px, rgba(57, 255, 20, 0.03) 16px, transparent 18px);
+            color: var(--neon-green);
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--bio-green);
+            text-align: center;
+        }
+
+        /* Contenedor principal de la ruleta */
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 40px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Puntero estilo jeringa / aguja médica */
+        .pointer-wrapper {
+            position: absolute;
+            top: -45px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 0 8px var(--neon-green));
+        }
+
+        .syringe-plunger {
+            width: 14px;
+            height: 8px;
+            background: var(--dark-gray);
+            border: 2px solid var(--neon-green);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .syringe-body {
+            width: 20px;
+            height: 35px;
+            background: rgba(57, 255, 20, 0.15);
+            border: 2px solid var(--neon-green);
+            border-radius: 3px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+        }
+
+        .syringe-body::before, .syringe-body::after {
+            content: '';
+            width: 100%;
+            height: 2px;
+            background: var(--neon-green);
+            opacity: 0.5;
+        }
+
+        .syringe-needle {
+            width: 4px;
+            height: 25px;
+            background: #silver;
+            background: linear-gradient(to right, #999, #fff, #999);
+        }
+
+        .syringe-tip {
+            width: 0;
+            height: 0;
+            border-left: 2px solid transparent;
+            border-right: 2px solid transparent;
+            border-top: 8px solid #ccc;
+        }
+
+        /* La Ruleta */
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green), inset 0 0 30px #000;
+            position: relative;
+            overflow: hidden;
+            /* Transición suave con desaceleración (cubic-bezier) */
+            transition: transform 5s cubic-bezier(0.1, 0.85, 0.15, 1);
+            cursor: pointer;
+        }
+
+        /* Centro de la ruleta con símbolo Biohazard */
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: var(--dark-gray);
+            border: 3px solid var(--neon-green);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--neon-green);
+            box-shadow: 0 0 15px var(--dark-bg);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        /* Segmentos y números generados por JS */
+        .segment-border {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 50%;
+            background-color: var(--neon-green);
+            transform-origin: bottom center;
+            box-shadow: 0 0 8px var(--neon-green);
+            z-index: 2;
+        }
+
+        .num-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+        }
+
+        .number {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--neon-green);
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--dark-bg), 0 0 10px var(--dark-bg);
+        }
+
+        /* Controles y UI */
+        .btn-spin {
+            background-color: var(--dark-gray);
+            color: var(--lime-green);
+            border: 2px solid var(--lime-green);
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(168, 255, 4, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            background-color: rgba(168, 255, 4, 0.2);
+            box-shadow: 0 0 20px var(--lime-green);
+            text-shadow: 0 0 5px var(--lime-green);
+        }
+
+        .btn-spin:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-spin:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Caja de alerta de laboratorio para el resultado */
+        .result-box {
+            width: 80%;
+            max-width: 400px;
+            padding: 20px;
+            background-color: rgba(10, 10, 10, 0.8);
+            border: 2px dashed #555;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #aaa;
+            border-radius: 8px;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-box span {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-left: 10px;
+            color: #fff;
+        }
+
+        /* Animación visual / Flash de neón */
+        @keyframes neon-alert {
+            0%, 100% { 
+                border-color: var(--neon-green); 
+                background-color: rgba(57, 255, 20, 0.1);
+                box-shadow: 0 0 10px var(--neon-green), inset 0 0 10px var(--neon-green); 
+                color: var(--neon-green);
+            }
+            50% { 
+                border-color: #fff; 
+                background-color: rgba(57, 255, 20, 0.4);
+                box-shadow: 0 0 30px var(--neon-green), inset 0 0 30px var(--neon-green); 
+                color: #fff;
+            }
+        }
+
+        .alert-active {
+            animation: neon-alert 0.4s ease-in-out 6; /* Parpadea 6 veces */
+            border-style: solid;
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>HANTA SPIN ☣</h1>
+
+    <div class="wheel-container">
+        <div class="pointer-wrapper">
+            <div class="syringe-plunger"></div>
+            <div class="syringe-body"></div>
+            <div class="syringe-needle"></div>
+            <div class="syringe-tip"></div>
+        </div>
+
+        <div class="wheel" id="wheel" onclick="spinWheel()"></div>
+        
+        <div class="wheel-center">☣</div>
+    </div>
+
+    <button id="spin-btn" class="btn-spin" onclick="spinWheel()">INICIAR PROTOCOLO</button>
+
+    <div id="result-box" class="result-box">
+        ESPERANDO MUESTRA...
+    </div>
+
+    <script>
+        const TOTAL_SEGMENTS = 12;
+        const DEG_PER_SEGMENT = 360 / TOTAL_SEGMENTS;
+        const wheelElement = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const resultBox = document.getElementById('result-box');
+        
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // Función de inicialización de la ruleta
+        function initWheel() {
+            // Generar el fondo alternado (Verde oscuro / Negro)
+            let gradientStr = `conic-gradient(from -15deg, `;
+            for(let i = 0; i < TOTAL_SEGMENTS; i++) {
+                let color = i % 2 === 0 ? 'var(--bio-green)' : 'var(--dark-gray)';
+                let startDeg = i * DEG_PER_SEGMENT;
+                let endDeg = (i + 1) * DEG_PER_SEGMENT;
+                gradientStr += `${color} ${startDeg}deg ${endDeg}deg`;
+                if(i < TOTAL_SEGMENTS - 1) gradientStr += `, `;
+            }
+            gradientStr += `)`;
+            wheelElement.style.background = gradientStr;
+
+            // Inyectar los números y las divisiones de neón
+            for(let i = 1; i <= TOTAL_SEGMENTS; i++) {
+                // Generar división (borde neón)
+                const border = document.createElement('div');
+                border.className = 'segment-border';
+                // Rotación desfasada por la mitad del segmento para crear el borde divisorio
+                border.style.transform = `rotate(${(i - 1) * DEG_PER_SEGMENT - (DEG_PER_SEGMENT / 2)}deg)`;
+                wheelElement.appendChild(border);
+
+                // Generar número
+                const numWrapper = document.createElement('div');
+                numWrapper.className = 'num-wrapper';
+                numWrapper.style.transform = `rotate(${(i - 1) * DEG_PER_SEGMENT}deg)`;
+                numWrapper.innerHTML = `<div class="number">${i}</div>`;
+                wheelElement.appendChild(numWrapper);
+            }
+        }
+
+        // Lógica de giro
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            // Bloquear controles y reiniciar estado
+            spinBtn.disabled = true;
+            resultBox.classList.remove('alert-active');
+            resultBox.innerHTML = "PROCESANDO SECUENCIA...";
+            resultBox.style.color = "#aaa";
+            resultBox.style.borderColor = "#555";
+
+            // Cálculo aleatorio: de 5 a 8 vueltas completas + un ángulo aleatorio extra
+            const spins = Math.floor(Math.random() * 4) + 5; 
+            const randomDegrees = Math.floor(Math.random() * 360);
+            
+            currentRotation += (spins * 360) + randomDegrees;
+            wheelElement.style.transform = `rotate(${currentRotation}deg)`;
+        }
+
+        // Detectar cuando la animación termina
+        wheelElement.addEventListener('transitionend', () => {
+            isSpinning = false;
+            spinBtn.disabled = false;
+
+            // Calcular el segmento ganador
+            // Compensamos la rotación actual para encontrar qué segmento quedó en los 0 grados (arriba)
+            const normalizedRotation = currentRotation % 360;
+            const offset = (360 - normalizedRotation) % 360;
+            
+            // Añadimos la mitad de un segmento (15 grados) para el ajuste del redondeo del wedge
+            const winningIndex = Math.floor((offset + (DEG_PER_SEGMENT / 2)) / DEG_PER_SEGMENT) % TOTAL_SEGMENTS;
+            const winningNumber = winningIndex + 1;
+
+            // Actualizar interfaz con el resultado y disparar efecto de sonido visual
+            resultBox.innerHTML = `⚠️ CEPA AISLADA: <span>${winningNumber}</span>`;
+            
+            // Forzar reflow para reiniciar la animación CSS
+            void resultBox.offsetWidth; 
+            resultBox.classList.add('alert-active');
+            
+            // Mantener el color de neón después del parpadeo
+            setTimeout(() => {
+                resultBox.style.color = "var(--neon-green)";
+                resultBox.style.borderColor = "var(--neon-green)";
+            }, 2400); // Duración total de la animación (0.4s * 6)
+        });
+
+        // Construir la estructura de la ruleta al cargar
+        initWheel();
+    </script>
+</body>
+</html>
